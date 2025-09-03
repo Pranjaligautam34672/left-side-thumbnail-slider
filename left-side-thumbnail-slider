@@ -1,0 +1,115 @@
+{% comment %}
+  Product Image Slider (Auto from product.images)
+{% endcomment %}
+<section class="product-slider page-width">
+  <div class="product-slider-container">
+    
+    <!-- Thumbnails -->
+    <div class="thumbnail-list">
+      {% for image in product.images %}
+        <div class="thumbnail {% if forloop.first %}active{% endif %}" data-image="{{ image | img_url: '800x' }}">
+          <img src="{{ image | img_url: '100x100' }}" alt="{{ product.title }} thumbnail {{ forloop.index }}">
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Main Image with Zoom -->
+    <div class="main-image-wrapper">
+      <div class="main-image">
+        {% if product.images.size > 0 %}
+          <img id="mainImage" src="{{ product.images[0] | img_url: '800x' }}" alt="{{ product.title }}">
+        {% endif %}
+        <div class="zoom-lens"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.product-slider-container {
+  display: flex;
+  gap: 20px;
+}
+
+.thumbnail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.thumbnail {
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.thumbnail.active {
+  border-color: #f56c6c;
+}
+
+.thumbnail img {
+  max-width: 80px;
+  border-radius: 6px;
+}
+
+.main-image-wrapper {
+  position: relative;
+}
+
+.main-image img {
+  max-width: 400px;
+  border-radius: 8px;
+}
+
+.zoom-lens {
+  position: absolute;
+  border: 2px solid #999;
+  border-radius: 50%;
+  width: 100px;
+  height: 100px;
+  pointer-events: none;
+  display: none;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const thumbnails = document.querySelectorAll(".thumbnail");
+  const mainImage = document.getElementById("mainImage");
+  const zoomLens = document.querySelector(".zoom-lens");
+
+  thumbnails.forEach(thumb => {
+    thumb.addEventListener("click", function () {
+      thumbnails.forEach(t => t.classList.remove("active"));
+      this.classList.add("active");
+      mainImage.src = this.dataset.image;
+    });
+  });
+
+  // Zoom effect
+  const mainImageWrapper = document.querySelector(".main-image");
+  mainImageWrapper.addEventListener("mousemove", function (e) {
+    zoomLens.style.display = "block";
+    let rect = mainImageWrapper.getBoundingClientRect();
+    zoomLens.style.left = (e.clientX - rect.left - 50) + "px";
+    zoomLens.style.top = (e.clientY - rect.top - 50) + "px";
+  });
+
+  mainImageWrapper.addEventListener("mouseleave", function () {
+    zoomLens.style.display = "none";
+  });
+});
+</script>
+
+{% schema %}
+{
+  "name": "Product Image Slider",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Product Image Slider"
+    }
+  ]
+}
+{% endschema %}
